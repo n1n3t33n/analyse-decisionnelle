@@ -1,0 +1,3 @@
+Algorithme,Profit_Total_FCFA,Cout_Total_FCFA,Utilisation_Budget_Pourcent,Temps_Execution_Secondes,Nombre_Actions
+glouton,197768.345,499980.0,99.996,0.0005557537078857422,22
+dynamique,197964.664,499920.0,99.984,45.768118381500244,20
