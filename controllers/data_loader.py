@@ -72,7 +72,30 @@ class DataLoader:
         
         # Validation et nettoyage des données
         df_cleaned, errors = DataValidator.validate_and_clean_data(df)
-        
+
+        # Si la validation indique des colonnes manquantes (souvent dû à un encodage),
+        # retenter la lecture avec latin-1 puis relancer la validation.
+        missing_columns_error = any('Colonnes manquantes' in str(e) for e in errors)
+        if missing_columns_error:
+            try:
+                # Essayer avec séparateur point-virgule et encodage latin-1 (Windows csv courants)
+                for sep in [';', ',', '\t']:
+                    try:
+                        df_alt = pd.read_csv(filepath, sep=sep, encoding='latin-1')
+                        if len(df_alt.columns) >= 3:
+                            df = df_alt
+                            break
+                    except:
+                        continue
+                else:
+                    df = pd.read_csv(filepath, encoding='latin-1')
+
+                # Relancer validation sur le DataFrame relu
+                df_cleaned, errors = DataValidator.validate_and_clean_data(df)
+            except Exception:
+                # Si la relecture échoue, conserver les erreurs précédentes
+                pass
+
         # Création des objets Action
         actions = DataValidator.create_actions_from_dataframe(df_cleaned)
         

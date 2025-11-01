@@ -30,7 +30,14 @@ class DataValidator:
             errors.append(f"Colonnes manquantes: {miss}. Colonnes trouvées: {df.columns.tolist()}")
             return df, errors
         df = df.dropna(subset=req)
+        # Nettoyage des colonnes numériques possibles (gérer %, espaces, virgules)
         for col in ['price', 'profit_pct']:
+            # Convertir en string, enlever les %, remplacer ',' par '.' et supprimer caractères non numériques
+            df[col] = df[col].astype(str).str.strip()
+            df[col] = df[col].str.replace('%', '', regex=False)
+            df[col] = df[col].str.replace(',', '.', regex=False)
+            # Supprimer tout caractère sauf chiffres, point et signe moins
+            df[col] = df[col].str.replace(r'[^0-9.\-]', '', regex=True)
             df[col] = pd.to_numeric(df[col], errors='coerce')
         before = len(df)
         df = df.dropna(subset=['price', 'profit_pct'])
